@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MusaleM License Management</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body class="light-theme">
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="brand">
+                <img src="assets/logo.png" alt="MusaleM Logo" class="brand-logo" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCI+PGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iMjAiIGZpbGw9IiMyNTYzZWIiLz48L3N2Zz4='">
+                <div class="brand-text">
+                    <h1 data-i18n="brandName">MusaleM</h1>
+                    <span class="developer" data-i18n="developer">by Mustafa Shaheen</span>
+                </div>
+            </div>
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" data-i18n="navDashboard">Dashboard</a>
+                <a href="#" class="nav-item" data-i18n="navLicenses">Licenses</a>
+                <a href="#" class="nav-item" data-i18n="navSettings">Settings</a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-nav">
+                <h2 data-i18n="dashboardTitle">License Dashboard</h2>
+                <div class="header-controls">
+                    <button id="themeToggle" class="icon-btn" title="Toggle Theme">🌓</button>
+                    <button id="langToggle" class="icon-btn" title="Switch Language">عربي</button>
+                    <button id="exportCsvBtn" class="action-btn outline" data-i18n="exportCsv">Export CSV</button>
+                    <button id="newRecordBtn" class="action-btn primary" data-i18n="newLicense">+ New License</button>
+                </div>
+            </header>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3 data-i18n="statTotal">Total Customers</h3>
+                    <p class="stat-value" id="statTotal">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3 data-i18n="statActive">Active Licenses</h3>
+                    <p class="stat-value text-success" id="statActive">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3 data-i18n="statExpired">Expired Licenses</h3>
+                    <p class="stat-value text-danger" id="statExpired">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3 data-i18n="statRevenue">Total Revenue</h3>
+                    <p class="stat-value text-primary" id="statRevenue">$0.00</p>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <div class="table-header">
+                    <input type="text" id="searchBar" class="form-input" data-i18n-placeholder="searchPlaceholder" placeholder="Search licenses...">
+                </div>
+                <div class="table-responsive">
+                    <table id="licenseTable">
+                        <thead>
+                            <tr>
+                                <th data-i18n="colCustomer">Customer</th>
+                                <th data-i18n="colSoftware">Software</th>
+                                <th data-i18n="colTargetCode">Target Code</th>
+                                <th data-i18n="colType">Type</th>
+                                <th data-i18n="colStatus">Status</th>
+                                <th data-i18n="colActions">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="licenseModal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle" data-i18n="modalTitleNew">Create License</h3>
+                <button class="close-btn" id="closeModal">&times;</button>
+            </div>
+            <form id="licenseForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label data-i18n="lblCustomerName">Customer Name</label>
+                        <input type="text" id="customerName" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="lblPhone">Phone Number</label>
+                        <input type="tel" id="phoneNumber" class="form-input" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label data-i18n="lblSoftware">Software Name</label>
+                        <input type="text" id="softwareName" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="lblPrice">Purchase Price</label>
+                        <input type="number" step="0.01" id="purchasePrice" class="form-input" required>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label data-i18n="lblDeviceDef">Device Definition</label>
+                        <input type="text" id="deviceDef" class="form-input" placeholder="e.g. 12345678-458796-..." required>
+                    </div>
+                    <div class="form-group full-width">
+                        <label data-i18n="lblTargetCode">Target Code (Auto-generated)</label>
+                        <input type="text" id="targetCode" class="form-input readonly" readonly>
+                    </div>
+
+                    <div class="form-group">
+                        <label data-i18n="lblLicenseType">License Type</label>
+                        <select id="licenseType" class="form-input" required>
+                            <option value="Permanent" data-i18n="optPermanent">Permanent</option>
+                            <option value="Annual" data-i18n="optAnnual">Annual Subscription</option>
+                            <option value="30 Days" data-i18n="opt30">30 Days</option>
+                            <option value="60 Days" data-i18n="opt60">60 Days</option>
+                            <option value="90 Days" data-i18n="opt90">90 Days</option>
+                            <option value="180 Days" data-i18n="opt180">180 Days</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="lblContractDate">Contract Date</label>
+                        <input type="date" id="contractDate" class="form-input" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="action-btn outline" id="cancelBtn" data-i18n="btnCancel">Cancel</button>
+                    <button type="submit" class="action-btn primary" data-i18n="btnSave">Save Record</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="toastContainer" class="toast-container"></div>
+    <script src="api.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
